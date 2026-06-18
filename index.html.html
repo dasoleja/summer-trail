@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>The Summer Trail — Field Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFF3F0;
+    --surface:#FFFFFF;
+    --ink:#20242B;
+    --ink-soft:#5B6470;
+    --nuha:#8B5CF6;
+    --nuha-light:#EDE9FE;
+    --nuha-deep:#6D28D9;
+    --noor:#EC4899;
+    --noor-light:#FCE7F3;
+    --noor-deep:#BE185D;
+    --shared:#14B8A6;
+    --shared-light:#CCFBF1;
+    --shared-deep:#0F766E;
+    --trail:#D9A056;
+    --muted:#94A3B8;
+    --muted-light:#F1F5F9;
+    --ivory:#F7F5F0;
+    --radius:16px;
+    --border:1px solid rgba(32,36,43,0.08);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth; color-scheme:light;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono', monospace; letter-spacing:0.01em;}
+
+  a{color:inherit;}
+
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header.top{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--shared-deep);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(28px, 5.4vw, 44px);
+    line-height:1.08;
+    margin:0 0 14px;
+    letter-spacing:-0.01em;
+    color:var(--ivory);
+    background:var(--ink);
+    display:inline-block;
+    padding:10px 20px;
+    border-radius:12px;
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:520px;
+    margin:0 0 20px;
+  }
+  .legend{
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex; align-items:center; gap:7px;}
+  .dot{width:10px; height:10px; border-radius:50%; display:inline-block;}
+
+  /* ---------- TRAIL NAV ---------- */
+  nav.trail{
+    position:relative;
+    margin:34px 0 36px;
+    overflow-x:auto;
+    padding-bottom:6px;
+  }
+  .trail-row{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    min-width:540px;
+    padding:0 6px;
+  }
+  .trail-row::before{
+    content:"";
+    position:absolute;
+    top:21px;
+    left:24px;
+    right:24px;
+    height:0;
+    border-top:3px dashed var(--trail);
+    z-index:0;
+  }
+  .trail-stop{
+    position:relative;
+    z-index:1;
+    background:none;
+    border:none;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    font-family:'Space Grotesk', sans-serif;
+    color:var(--ink-soft);
+    padding:0;
+    width:96px;
+  }
+  .trail-stop .marker{
+    width:42px; height:42px;
+    border-radius:50%;
+    background:var(--surface);
+    border:3px solid var(--trail);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:500;
+    font-size:14px;
+    color:var(--ink-soft);
+    transition:transform .15s ease, background .15s ease, color .15s ease;
+  }
+  .trail-stop .stop-label{font-size:12px; font-weight:500; color:var(--ink-soft);}
+  .trail-stop .stop-date{font-size:11px; color:var(--muted);}
+  .trail-stop.active .marker{
+    background:var(--trail);
+    color:#fff;
+    transform:scale(1.12);
+  }
+  .trail-stop.active .stop-label{color:var(--ink); font-weight:700;}
+  .trail-stop:focus-visible .marker{outline:2px solid var(--shared-deep); outline-offset:2px;}
+
+  /* ---------- WEEK HEADER ---------- */
+  .week-banner{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:6px;
+  }
+  .week-banner h2{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:18px;
+    margin:0;
+    color:var(--ivory);
+    background:var(--ink);
+    display:inline-block;
+    padding:6px 14px;
+    border-radius:8px;
+  }
+  .week-banner .week-range{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- DAY SECTIONS ---------- */
+  .day-section{margin-top:38px;}
+  .day-section > .day-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .day-title::after{
+    content:"";
+    flex:1;
+    border-top:var(--border);
+  }
+
+  .time-block{margin-bottom:14px;}
+  .time-block-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:8px;
+    background:var(--muted-light);
+    padding:8px 12px;
+    border-radius:10px;
+  }
+  .time-block-head .time{font-size:13px; color:var(--ink-soft);}
+  .time-block-head .subject{font-weight:700; font-size:15px; color:var(--ink);}
+  .time-block-head .duration{
+    font-size:12px;
+    color:var(--muted);
+    margin-left:auto;
+  }
+
+  .twin-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+  details.card{
+    border-radius:var(--radius);
+    border:var(--border);
+    background:var(--surface);
+    overflow:hidden;
+  }
+  details.card[open]{box-shadow:0 4px 18px rgba(32,36,43,0.06);}
+  details.card summary{
+    list-style:none;
+    cursor:pointer;
+    padding:14px 16px;
+    font-weight:700;
+    font-size:14.5px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  details.card summary::-webkit-details-marker{display:none;}
+  details.card summary::after{
+    content:"+";
+    margin-left:auto;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:500;
+    font-size:16px;
+    color:var(--ink-soft);
+    transition:transform .15s ease;
+  }
+  details.card[open] summary::after{transform:rotate(45deg);}
+  .who{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.04em;
+    padding:3px 9px;
+    border-radius:999px;
+  }
+  .card--nuha .who{background:var(--nuha-light); color:var(--nuha-deep);}
+  .card--nuha{border-left:4px solid var(--nuha);}
+  .card--noor .who{background:var(--noor-light); color:var(--noor-deep);}
+  .card--noor{border-left:4px solid var(--noor);}
+  .card--shared{border-left:4px solid var(--shared);}
+  .card--shared .who{background:var(--shared-light); color:var(--shared-deep);}
+
+  .card-body{padding:0 16px 18px;}
+  .breakdown{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:0 0 12px;
+  }
+  .resource-btn{
+    display:inline-block;
+    font-size:13px;
+    font-weight:700;
+    text-decoration:none;
+    padding:8px 14px;
+    border-radius:999px;
+    background:var(--muted-light);
+    margin-bottom:12px;
+  }
+  .card--nuha .resource-btn{background:var(--nuha-light); color:var(--nuha-deep);}
+  .card--noor .resource-btn{background:var(--noor-light); color:var(--noor-deep);}
+  .card--shared .resource-btn{background:var(--shared-light); color:var(--shared-deep);}
+  .gt{
+    font-size:13.5px;
+    margin:0;
+    padding-top:12px;
+    border-top:var(--border);
+  }
+  .gt strong{color:var(--ink);}
+
+  .quiet-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 16px;
+    border-radius:var(--radius);
+    background:var(--muted-light);
+    color:var(--ink-soft);
+    font-size:13px;
+    margin-bottom:14px;
+  }
+
+  .quiz-note{font-size:13.5px; margin:0;}
+
+  .note-dark{
+    border-radius:var(--radius);
+    padding:14px 16px;
+    background:var(--ink);
+    border-left:4px solid var(--shared);
+    margin-bottom:14px;
+  }
+  .note-dark .quiz-note{color:var(--ivory);}
+
+  footer{
+    margin-top:50px;
+    text-align:center;
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:640px){
+    .twin-grid{grid-template-columns:1fr;}
+    .trail-row{min-width:480px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">Field Notebook · Five-Week Expedition</p>
+    <h1>The Summer Trail</h1>
+    <p class="sub">Tap any stop on the trail to jump to that week. Tap a block to open it and see the topic, the resource link, and the challenge for the day.</p>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--nuha)"></span>Nuha</span>
+      <span><span class="dot" style="background:var(--noor)"></span>Noor</span>
+      <span><span class="dot" style="background:var(--shared)"></span>Shared</span>
+    </div>
+  </header>
+
+  <nav class="trail" aria-label="Week selector">
+    <div class="trail-row" id="trailRow"></div>
+  </nav>
+
+  <div class="week-banner">
+    <h2 id="weekTheme"></h2>
+    <span class="week-range mono" id="weekRange"></span>
+  </div>
+
+  <!-- MONDAY TO THURSDAY -->
+  <section class="day-section">
+    <p class="day-title">Monday – Thursday · 10:00am–3:00pm</p>
+
+    <div class="time-block">
+      <div class="time-block-head">
+        <span class="time mono">10:00–11:30</span>
+        <span class="subject">Math</span>
+        <span class="duration">90 min</span>
+      </div>
+      <div class="twin-grid">
+        <details class="card card--nuha" id="nuha-math">
+          <summary><span class="who">Nuha</span> <span class="topic"></span></summary>
+          <div class="card-body">
+            <p class="breakdown"></p>
+            <a class="resource-btn" target="_blank" rel="noopener"></a>
+            <p class="gt"><strong>GT Challenge:</strong> <span class="gt-text"></span></p>
+          </div>
+        </details>
+        <details class="card card--noor" id="noor-math">
+          <summary><span class="who">Noor</span> <span class="topic"></span></summary>
+          <div class="card-body">
+            <p class="breakdown"></p>
+            <a class="resource-btn" target="_blank" rel="noopener"></a>
+            <p class="gt"><strong>GT Challenge:</strong> <span class="gt-text"></span></p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <div class="time-block-head">
+        <span class="time mono">11:30–12:15</span>
+        <span class="subject">Science</span>
+        <span class="duration">45 min</span>
+      </div>
+      <details class="card card--shared" id="science">
+        <summary><span class="who">Both</span> <span class="topic"></span></summary>
+        <div class="card-body">
+          <p class="breakdown"></p>
+          <a class="resource-btn" target="_blank" rel="noopener"></a>
+          <p class="gt"><strong>GT Challenge:</strong> <span class="gt-text"></span></p>
+        </div>
+      </details>
+    </div>
+
+    <div class="quiet-row">
+      <span class="mono">12:15–12:30</span><span>Snack / transition break</span>
+    </div>
+    <div class="quiet-row">
+      <span class="mono">12:30–1:00</span><span>Lunch</span>
+    </div>
+
+    <div class="time-block">
+      <div class="time-block-head">
+        <span class="time mono">1:00–1:45</span>
+        <span class="subject">Social Studies</span>
+        <span class="duration">45 min</span>
+      </div>
+      <details class="card card--shared" id="ss">
+        <summary><span class="who">Both</span> <span class="topic"></span></summary>
+        <div class="card-body">
+          <p class="breakdown"></p>
+          <a class="resource-btn" target="_blank" rel="noopener"></a>
+          <p class="gt"><strong>GT Challenge:</strong> <span class="gt-text"></span></p>
+        </div>
+      </details>
+    </div>
+
+    <div class="time-block">
+      <div class="time-block-head">
+        <span class="time mono">1:45–2:45</span>
+        <span class="subject">Writing &amp; Grammar</span>
+        <span class="duration">60 min</span>
+      </div>
+      <details class="card card--shared" id="writing">
+        <summary><span class="who">Both</span> <span class="topic"></span></summary>
+        <div class="card-body">
+          <p class="breakdown"></p>
+          <a class="resource-btn" target="_blank" rel="noopener"></a>
+          <p class="gt"><strong>GT Challenge:</strong> <span class="gt-text"></span></p>
+        </div>
+      </details>
+    </div>
+
+    <div class="time-block">
+      <div class="time-block-head">
+        <span class="time mono">2:45–3:00</span>
+        <span class="subject">Group Quiz</span>
+        <span class="duration">15 min</span>
+      </div>
+      <div class="note-dark">
+        <p class="quiz-note">Take turns quizzing each other — three questions per subject from today.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FRIDAY -->
+  <section class="day-section">
+    <p class="day-title">Friday · 10:00am–12:00pm (short day)</p>
+
+    <div class="time-block">
+      <div class="time-block-head">
+        <span class="time mono">10:00–10:40</span>
+        <span class="subject">Math Game / Review</span>
+        <span class="duration">40 min</span>
+      </div>
+      <div class="note-dark">
+        <p class="quiz-note" id="friMath"></p>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <div class="time-block-head">
+        <span class="time mono">10:40–11:10</span>
+        <span class="subject">Science + Social Studies Mash-Up</span>
+        <span class="duration">30 min</span>
+      </div>
+      <div class="note-dark">
+        <p class="quiz-note" id="friMashup"></p>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <div class="time-block-head">
+        <span class="time mono">11:10–11:40</span>
+        <span class="subject">Writing Share</span>
+        <span class="duration">30 min</span>
+      </div>
+      <div class="note-dark">
+        <p class="quiz-note" id="friWriting"></p>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <div class="time-block-head">
+        <span class="time mono">11:40–12:00</span>
+        <span class="subject">Group Quiz Bowl</span>
+        <span class="duration">20 min</span>
+      </div>
+      <div class="note-dark">
+        <p class="quiz-note">One last mixed round covering everything from the week. Trail stop complete!</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Five weeks. Five stops. One big finish.</footer>
+</div>
+
+<script>
+const MATH_BREAKDOWN = "Warm-up review (10 min) → video lesson + notes (20 min) → guided practice (30 min) → independent application (30 min)";
+const SCIENCE_BREAKDOWN = "Video or short reading (10 min) → hands-on activity (20 min) → vocabulary / response journal (15 min)";
+const SS_BREAKDOWN = "Video or reading (15 min) → map / timeline / source activity (15 min) → reflection journal (15 min)";
+const WRITING_BREAKDOWN = "Grammar mini-lesson + practice (20 min) → creative writing draft (30 min) → peer-share prep (10 min)";
+
+const KA_MATH = {label:"Khan Academy · Grade 5 Math (TX TEKS)", url:"https://www.khanacademy.org/math/grade-5-math-tx"};
+const KA_GRAMMAR = {label:"Khan Academy · Grammar", url:"https://www.khanacademy.org/ela/grammar"};
+const KA_HISTORY = {label:"Khan Academy · US History", url:"https://www.khanacademy.org/humanities/us-history"};
+const KA_FINANCE = {label:"Khan Academy · Personal Finance", url:"https://www.khanacademy.org/college-careers-more/personal-finance"};
+const MYSTERY_DOUG = {label:"Mystery Doug", url:"https://mysterydoug.com/"};
+const NASA_SPACE = {label:"NASA Space Place", url:"https://spaceplace.nasa.gov/"};
+const ICIVICS = {label:"iCivics", url:"https://www.icivics.org/"};
+const NATGEO_KIDS = {label:"National Geographic Kids", url:"https://kids.nationalgeographic.com/"};
+const STORY_STARTERS = {label:"Scholastic Story Starters", url:"https://www.scholastic.com/teachers/story-starters/"};
+
+const weeks = [
+  {
+    range:"June 22–26",
+    theme:"Fractions & Explorers",
+    nuhaMath:{topic:"Equivalent & comparing fractions", resource:KA_MATH, gt:"Recipe-scaling project: convert fraction amounts up or down."},
+    noorMath:{topic:"Frequency tables, dot plots & measures of center", resource:KA_MATH, gt:"Design and run a mini survey, graph the results, and write a takeaway paragraph."},
+    science:{topic:"Properties & classification of matter", resource:MYSTERY_DOUG, gt:"Design a controlled solubility experiment and graph what happens."},
+    socialStudies:{topic:"Age of Exploration & the 13 Colonies", resource:KA_HISTORY, gt:"Chart comparing two colonies' economy and geography — argue which is the better place to settle."},
+    writing:{topic:"Parts of speech review + personal narrative: \"a journey to an unfamiliar place\"", resource:KA_GRAMMAR, gt:"Add one piece of figurative language to make the journey come alive."}
+  },
+  {
+    range:"June 29–July 3",
+    theme:"Decimals & Declarations",
+    nuhaMath:{topic:"Decimal place value, comparing & fraction equivalence", resource:KA_MATH, gt:"\"Making change from $20\" multi-purchase decimal challenge."},
+    noorMath:{topic:"Personal financial literacy: income, expenses & budgeting", resource:KA_MATH, gt:"Build a mock lemonade-stand budget with fixed/variable costs and projected profit."},
+    science:{topic:"Forms of energy & simple machines", resource:MYSTERY_DOUG, gt:"Build a simple lever or pulley from household items and explain the mechanical advantage."},
+    socialStudies:{topic:"Causes of the American Revolution & the Declaration of Independence", resource:KA_HISTORY, gt:"Rewrite a key grievance in modern, kid-friendly language and explain why it mattered."},
+    writing:{topic:"Compound & complex sentences + descriptive writing: \"standing up for something unfair\"", resource:KA_GRAMMAR, gt:"Use at least one compound-complex sentence on purpose."}
+  },
+  {
+    range:"July 6–10",
+    theme:"Geometry & Government",
+    nuhaMath:{topic:"2D shape classification, angles & the coordinate plane", resource:KA_MATH, gt:"Plot a \"secret shape\" with ordered pairs for a partner to graph and identify."},
+    noorMath:{topic:"Multi-digit multiplication/division & order of operations", resource:KA_MATH, gt:"Write a multi-step word problem that uses all four operations correctly ordered."},
+    science:{topic:"Water cycle, weather patterns & the rock cycle", resource:MYSTERY_DOUG, gt:"Keep a 5-day weather log, graph the trends, and predict tomorrow's weather."},
+    socialStudies:{topic:"The Constitution, Bill of Rights & branches of government", resource:ICIVICS, gt:"Design a checks-and-balances flowchart with a real scenario."},
+    writing:{topic:"Verb tense & subject-verb agreement + persuasive essay: \"should kids vote on family or classroom rules?\"", resource:KA_GRAMMAR, gt:"Include a counter-argument and explain why your side still wins."}
+  },
+  {
+    range:"July 13–17",
+    theme:"Volume & the Westward Trail",
+    nuhaMath:{topic:"Volume of rectangular prisms & measurement conversions", resource:KA_MATH, gt:"Measure and calculate the volume of 3 household boxes, then design a box with a target volume."},
+    noorMath:{topic:"Coordinate graphing, triangles/quadrilaterals, perimeter & area", resource:KA_MATH, gt:"Design a bedroom or backyard floor plan with a target perimeter and area."},
+    science:{topic:"Solar system, moon phases & Earth's rotation/revolution", resource:NASA_SPACE, gt:"Build a model explaining day/night and seasons — present it like a mini planetarium show."},
+    socialStudies:{topic:"Westward expansion & map/geography skills", resource:KA_HISTORY, gt:"Plan a pioneer wagon route on a map with supplies needed and challenges faced."},
+    writing:{topic:"Simile, metaphor & personification + narrative: \"diary entry from a child heading west\"", resource:KA_GRAMMAR, gt:"Use all three figurative-language types at least once each."}
+  },
+  {
+    range:"July 20–24",
+    theme:"Showcase & Summit",
+    nuhaMath:{topic:"Fraction & decimal operations — cumulative review", resource:KA_MATH, gt:"Write a challenge problem combining fractions, decimals & geometry — trade with Noor to solve."},
+    noorMath:{topic:"Numerical representations enrichment — cumulative review", resource:KA_MATH, gt:"Trade challenge problems with Nuha and solve hers."},
+    science:{topic:"Ecosystems, food webs & adaptations — capstone project", resource:NATGEO_KIDS, gt:"Research one Texas ecosystem and build a food-web poster with 5+ organisms."},
+    socialStudies:{topic:"Citizenship & basic economics — capstone", resource:KA_FINANCE, gt:"\"Invention pitch\": name a need, propose a product, and explain its supply and demand."},
+    writing:{topic:"Editing & revising workshop — finalize one piece from the summer", resource:STORY_STARTERS, gt:"Publish a clean final draft and read it aloud to each other."}
+  }
+];
+
+let current = 0;
+
+function buildTrail(){
+  const row = document.getElementById('trailRow');
+  row.innerHTML = '';
+  weeks.forEach((w,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'trail-stop';
+    btn.setAttribute('aria-label', 'Go to week ' + (i+1));
+    btn.onclick = ()=>renderWeek(i);
+    btn.innerHTML = `<span class="marker mono">${i+1}</span><span class="stop-label">Week ${i+1}</span><span class="stop-date">${w.range.split('–')[0]}</span>`;
+    row.appendChild(btn);
+  });
+}
+
+function setCard(id, data, breakdown){
+  const el = document.getElementById(id);
+  el.querySelector('.topic').textContent = data.topic;
+  el.querySelector('.breakdown').textContent = breakdown;
+  const link = el.querySelector('.resource-btn');
+  link.href = data.resource.url;
+  link.textContent = data.resource.label + ' →';
+  el.querySelector('.gt-text').textContent = data.gt;
+}
+
+function renderWeek(i){
+  current = i;
+  const w = weeks[i];
+  document.getElementById('weekTheme').textContent = w.theme;
+  document.getElementById('weekRange').textContent = w.range;
+
+  setCard('nuha-math', w.nuhaMath, MATH_BREAKDOWN);
+  setCard('noor-math', w.noorMath, MATH_BREAKDOWN);
+  setCard('science', w.science, SCIENCE_BREAKDOWN);
+  setCard('ss', w.socialStudies, SS_BREAKDOWN);
+  setCard('writing', w.writing, WRITING_BREAKDOWN);
+
+  document.getElementById('friMath').textContent =
+    `Revisit this week's skills: "${w.nuhaMath.topic}" (Nuha) and "${w.noorMath.topic}" (Noor) using Khan Academy practice mode.`;
+  document.getElementById('friMashup').textContent =
+    `Quick-fire trivia combining "${w.science.topic}" and "${w.socialStudies.topic}."`;
+  document.getElementById('friWriting').textContent =
+    `Read your "${w.writing.topic.split(':')[0]}" piece aloud. Give two compliments and one suggestion.`;
+
+  document.querySelectorAll('.trail-stop').forEach((el,idx)=>{
+    el.classList.toggle('active', idx===i);
+  });
+}
+
+buildTrail();
+renderWeek(0);
+</script>
+
+</body>
+</html>
